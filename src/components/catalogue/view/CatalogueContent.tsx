@@ -17,7 +17,6 @@ import {
 } from "@/lib/catalogue/content-blocks";
 import { canAddItem } from "@/lib/entitlements/operation-limits";
 import { getRequiredPlan } from "@/lib/entitlements/required-plan";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { FiFileMinus } from "react-icons/fi";
 import ItemModal from "@/components/catalogue/modals/ItemModal";
@@ -88,12 +87,9 @@ const CatalogueContent = ({
 
 	const [isItemModalOpen, setIsItemModalOpen] = useState(false);
 	const [showLimitsModal, setShowLimitsModal] = useState(false);
-	const searchParams = useSearchParams();
-	const router = useRouter();
-	const pathname = usePathname();
-	const [rawQuery, setQuery] = useState<string>(() =>
-		mode === "view" ? (searchParams.get("q") ?? "") : "",
-	);
+	// `?q=` is read from `window` after mount, not `useSearchParams()`: on this
+	// ISR page that hook makes the server send only the loader.
+	const [rawQuery, setQuery] = useState("");
 	const canSearch = search?.isEnabled === true;
 	const query = canSearch ? rawQuery : "";
 	const isSearching = query.trim().length > 0;
@@ -115,21 +111,23 @@ const CatalogueContent = ({
 		setQuery(next);
 		// The builder keeps its own URL; only the published page shares `?q=`.
 		if (mode !== "view") return;
-		const params = new URLSearchParams(Array.from(searchParams.entries()));
-		if (next.trim()) params.set("q", next);
-		else params.delete("q");
-		const qs = params.toString();
-		router.replace(qs ? `?${qs}` : pathname, { scroll: false });
+		const url = new URL(window.location.href);
+		if (next.trim()) url.searchParams.set("q", next);
+		else url.searchParams.delete("q");
+		window.history.replaceState(null, "", url.pathname + url.search + url.hash);
 	};
 
-	const urlQuery = searchParams.get("q") ?? "";
 	useEffect(() => {
-		// Sync from the URL (back/forward) keyed on the query string itself, not
-		// the searchParams object (new identity every render). Returning `prev`
-		// unchanged makes React bail out, which prevents an update loop.
 		if (mode !== "view") return;
-		setQuery((prev) => (prev === urlQuery ? prev : urlQuery));
-	}, [urlQuery, mode]);
+		const syncFromUrl = () => {
+			const urlQuery =
+				new URLSearchParams(window.location.search).get("q") ?? "";
+			setQuery((prev) => (prev === urlQuery ? prev : urlQuery));
+		};
+		syncFromUrl();
+		window.addEventListener("popstate", syncFromUrl);
+		return () => window.removeEventListener("popstate", syncFromUrl);
+	}, [mode]);
 
 	useEffect(() => {
 		if (!data || data.length === 0) return;

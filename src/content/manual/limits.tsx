@@ -179,7 +179,7 @@ function Body() {
 						["Partners in your footer", "Up to 3"],
 						["Items shown before Show more", "20, then 20 at a time"],
 						["Catalogues shown before Show More", "8"],
-						["Days in the analytics table", "The last 10"],
+						["Days in the analytics table", "Every day of the range"],
 						["Analytics ranges", "7, 30 or 90 days, on every plan"],
 						["How long a saved draft is kept", "30 days from the last save"],
 						["Name changes on your account", "5 an hour"],

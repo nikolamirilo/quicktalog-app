@@ -49,24 +49,12 @@ const CardsSwitcher = ({
 	blockId?: string;
 	sectionName?: string;
 }) => {
-	// A missing price is a valid item (a service list, an "ask us" menu); only a
-	// nameless record is unrenderable.
-	if (!record || !record.name) {
-		console.error("CardsSwitcher: Invalid record data:", record);
-		return (
-			<div
-				aria-live="polite"
-				className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded"
-				role="alert"
-			>
-				<p>Invalid item data</p>
-			</div>
-		);
-	}
-
 	const [isModalOpen, setIsModalOpen] = useState(false);
 
-	const { validatedRecord, formattedCurrency, detailPrice } = useMemo(() => {
+	const prepared = useMemo(() => {
+		// A missing price is a valid item (a service list, an "ask us" menu); only a
+		// nameless record is unrenderable.
+		if (!record || !record.name) return null;
 		const hasPrice = record.price !== undefined && record.price !== null;
 		const price = !hasPrice
 			? ""
@@ -89,6 +77,21 @@ const CardsSwitcher = ({
 			detailPrice: getItemPrice(record, currency, locale),
 		};
 	}, [record, currency, i, locale]);
+
+	if (!prepared) {
+		console.error("CardsSwitcher: Invalid record data:", record);
+		return (
+			<div
+				aria-live="polite"
+				className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded"
+				role="alert"
+			>
+				<p>Invalid item data</p>
+			</div>
+		);
+	}
+
+	const { validatedRecord, formattedCurrency, detailPrice } = prepared;
 
 	const CardComponent = CARD_VARIANTS[variant] || SideImageCard;
 

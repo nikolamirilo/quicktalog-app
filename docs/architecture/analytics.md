@@ -60,7 +60,8 @@ Both read the same window.
 - The **current period** is the last `range` days, today included. The **previous period** is the `range` days before it. Both are zero-filled, oldest first.
 - KPIs: total views, unique visitors over the whole period (not a sum of daily uniques), the busiest day (the most recent one on a tie), and the average views per day (`views / range`).
 - Deltas (`describeDelta`) compare each KPI with the previous period: `+12.3%` / `−4.0%`, rounded to one decimal. A change that rounds to zero is `0.0%` (flat). An empty previous period is never divided by: it reads "No views in the previous 30 days" (or "No visitors…").
-- The "By day" table lists the last 10 days, newest first. Its "Busiest" badge and bar scale come from the whole period's busiest day, which may be older than the rows shown.
+- The "By day" table lists every day of the range, newest first, and scrolls inside its card above 10 rows. Its last column ("vs. busiest day") shows each day as a bar and a percentage of the period's busiest day, which also gets the "Busiest" badge.
+- The page has its own `loading.tsx` skeleton, so opening it shows the page frame while PostHog answers.
 
 ## The two PostHog queries
 

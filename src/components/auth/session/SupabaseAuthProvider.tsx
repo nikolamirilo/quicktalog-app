@@ -57,13 +57,16 @@ export function SupabaseAuthProvider({ children }: { children: ReactNode }) {
 		});
 
 		const { data: subscription } = supabase.auth.onAuthStateChange(
-			(_event, session) => {
+			(event, session) => {
 				if (!active) return;
 				const next = toAuthUser(session?.user ?? null);
 				const nextId = next?.id ?? null;
 				// A token refresh fires this too; only a different user is worth
-				// re-rendering the server components for.
-				const changed = seenUserId.current !== nextId;
+				// re-rendering the server components for. INITIAL_SESSION is the
+				// session the server already rendered with: refreshing on it raced
+				// the consent redirect and crashed the Next router.
+				const changed =
+					event !== "INITIAL_SESSION" && seenUserId.current !== nextId;
 				seenUserId.current = nextId;
 
 				setUser(next);

@@ -61,7 +61,7 @@ function Body() {
 						<p>
 							The four cards <Point n={3} /> are the headline figures, the chart{" "}
 							<Point n={5} /> shows the shape of your traffic, and the table{" "}
-							<Point n={6} /> gives you the last ten days as numbers.
+							<Point n={6} /> gives you every day of the range as numbers.
 						</p>
 					</ManualText>
 					<AnalyticsScreen />
@@ -147,8 +147,8 @@ function Body() {
 					</Rule>
 					<Rule>
 						The <PlaceName>Busiest</PlaceName> badge in the table marks the
-						busiest day of the whole period, so on a 30 or 90 day range it is
-						often not among the ten days shown.
+						busiest day of the period, and the last column shows each day as a
+						share of it.
 					</Rule>
 				</Rules>
 				<Note

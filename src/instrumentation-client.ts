@@ -17,6 +17,19 @@ if (process.env.NEXT_PUBLIC_POSTHOG_KEY) {
 		disable_session_recording: true,
 	});
 }
+const NETWORK_FAILURES = new Set([
+	"Load failed",
+	"NetworkError when attempting to fetch resource.",
+]);
+
+function hasNextFrame(event: Sentry.ErrorEvent): boolean {
+	return (event.exception?.values ?? []).some((value) =>
+		(value.stacktrace?.frames ?? []).some((frame) =>
+			frame.filename?.includes("/_next/"),
+		),
+	);
+}
+
 if (process.env.NEXT_PUBLIC_SENTRY_DSN) {
 	Sentry.init({
 		dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
@@ -57,6 +70,14 @@ if (process.env.NEXT_PUBLIC_SENTRY_DSN) {
 			"NS_ERROR_FAILURE",
 			// Paddle price-preview transient network failures.
 			"PricePreview.failed",
+			// In-app Android browsers' own autofill / video scripts.
+			/\b(?:xbrowser|swbrowser)\b/,
+			"Java bridge method invocation error",
+			"ibFindAllVideos is not defined",
+			// supabase-js inside headless bots that freeze error objects.
+			"Cannot add property __isAuthError, object is not extensible",
+			// Chrome stopped the page's scripts (tab closed or frozen).
+			"callback `timer callback` was terminated",
 		],
 
 		denyUrls: [
@@ -93,6 +114,25 @@ if (process.env.NEXT_PUBLIC_SENTRY_DSN) {
 					return null;
 				}
 
+				// Our bundle parsed by a browser too old for it (iOS < 15.4, WebView
+				// < 92 lack `Array.prototype.at`): nothing we can fix per event.
+				if (
+					err.name === "SyntaxError" &&
+					typeof (Array.prototype as { at?: unknown }).at !== "function"
+				) {
+					return null;
+				}
+
+				// An in-app browser running the HTML page itself as a script. A
+				// stale chunk returning HTML would have a `/_next/` frame.
+				if (
+					err.name === "SyntaxError" &&
+					message.startsWith("Unexpected token '<'") &&
+					!hasNextFrame(event)
+				) {
+					return null;
+				}
+
 				// "Failed to fetch" on the server-action path is usually a
 				// navigation/offline abort, but it also covers real transport
 				// failures (CORS, edge 5xx, DNS). Don't drop it outright - collapse
@@ -105,6 +145,19 @@ if (process.env.NEXT_PUBLIC_SENTRY_DSN) {
 				) {
 					event.level = "info";
 					event.fingerprint = ["server-action-fetch-failed"];
+					return scrubEvent(event);
+				}
+
+				// The same cut-off request in Safari / Firefox wording, and a page
+				// stream cut mid-load. Grouped at info so an outage still shows.
+				if (NETWORK_FAILURES.has(message)) {
+					event.level = "info";
+					event.fingerprint = ["network-request-failed"];
+					return scrubEvent(event);
+				}
+				if (message === "Connection closed.") {
+					event.level = "info";
+					event.fingerprint = ["rsc-connection-closed"];
 					return scrubEvent(event);
 				}
 			}
