@@ -116,7 +116,7 @@ function TrafficReport({ traffic }: { traffic: CatalogueTraffic }) {
 					</div>
 					<figcaption className="sr-only" id="analytics-chart-desc">
 						Line chart of daily page views for the last {traffic.range} days.
-						The most recent days are listed in the table below.
+						Every day is listed in the table below.
 					</figcaption>
 				</figure>
 			</Card>

@@ -19,10 +19,10 @@ const LAYOUT_OPTIONS = [
  */
 export const AppearanceOptions = ({ type = "home" }: { type?: string }) => {
 	const context = useMainContext();
-	if (!context) return null;
-	const { setLayout, layout, theme, setTheme } = context;
 	const [activeIndex, setActiveIndex] = useState(0);
 	const [activeLayoutIndex, setActiveLayoutIndex] = useState(0);
+	const theme = context?.theme;
+	const layout = context?.layout;
 
 	useEffect(() => {
 		const currentIndex = themes.findIndex((t) => t.key === theme);
@@ -37,6 +37,9 @@ export const AppearanceOptions = ({ type = "home" }: { type?: string }) => {
 			setActiveLayoutIndex(currentIndex);
 		}
 	}, [layout]);
+
+	if (!context) return null;
+	const { setLayout, setTheme } = context;
 
 	const handlePreviousTheme = () => {
 		const currentIndex = themes.findIndex((t) => t.key === theme);

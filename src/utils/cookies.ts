@@ -11,12 +11,23 @@ const defaultPreferences: CookiePreferences = {
 	version: "1.1",
 };
 
+/** The saved choice, or null when there is none or storage is blocked. */
+function readStoredPreferences(): Partial<CookiePreferences> | null {
+	if (typeof window === "undefined") return null;
+	try {
+		const raw = window.localStorage.getItem(COOKIE_KEY);
+		return raw ? (JSON.parse(raw) as Partial<CookiePreferences>) : null;
+	} catch {
+		return null;
+	}
+}
+
+export function hasStoredPreferences(): boolean {
+	return readStoredPreferences() !== null;
+}
+
 export function loadPreferences(): CookiePreferences {
-	if (typeof window === "undefined") return defaultPreferences;
-	const raw = localStorage.getItem(COOKIE_KEY);
-	return raw
-		? { ...defaultPreferences, ...JSON.parse(raw) }
-		: defaultPreferences;
+	return { ...defaultPreferences, ...readStoredPreferences() };
 }
 
 export function savePreferences(
@@ -29,7 +40,11 @@ export function savePreferences(
 		...prefs,
 		timestamp: new Date().toISOString(),
 	};
-	localStorage.setItem(COOKIE_KEY, JSON.stringify(newPrefs));
+	try {
+		window.localStorage.setItem(COOKIE_KEY, JSON.stringify(newPrefs));
+	} catch {
+		// Blocked storage: the choice still applies to this page view.
+	}
 	return newPrefs;
 }
 

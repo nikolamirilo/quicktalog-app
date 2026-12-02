@@ -128,9 +128,12 @@ export const ImageDropzone: React.FC<ImageDropzoneProps> = ({
 		(res: any[]) => {
 			setIsBusy(false);
 			setIsUploading?.(false);
+			// Empty when the file was rejected before upload; the user already saw why.
+			if (!res || res.length === 0) return;
 			try {
-				if (res && res.length > 0 && res[0]?.url) {
-					onUploadComplete(res[0].url);
+				const url = res[0]?.ufsUrl ?? res[0]?.url;
+				if (url) {
+					onUploadComplete(url);
 				} else {
 					throw new Error("No URL received from upload service");
 				}
