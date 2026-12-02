@@ -102,7 +102,8 @@ export const useBuilderActions = ({
 						throw new Error(result.error ?? "Failed to update status");
 					}
 					patchSaved({ status: "active" });
-					status?.markPublished();
+					// Publish rewrote the draft; without its new timestamp the next save is refused.
+					status?.markPublished(result.draftUpdatedAt);
 					// The branch a catalogue only ever takes once: it was not active before.
 					captureEvent(PRODUCT_EVENTS.firstPublish, {
 						catalogue_id: catalogue.id,
@@ -125,7 +126,7 @@ export const useBuilderActions = ({
 						throw new Error(result.error ?? "Failed to update status");
 					}
 					patchSaved({ status: "active" });
-					status?.markPublished();
+					status?.markPublished(result.draftUpdatedAt);
 					setSuccessType("edit");
 					setIsSuccessModalOpen(true);
 					return "Catalogue updated successfully";

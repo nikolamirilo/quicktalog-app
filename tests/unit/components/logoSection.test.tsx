@@ -14,7 +14,7 @@ const catalogue = (logo: string) =>
 		footer: { type: "custom", logoSize: { width: 160, height: 100 } },
 	}) as unknown as Catalogue;
 
-const SHORTCUT = "Upload a logo";
+const SHORTCUT = "Upload a logo in General";
 
 describe("LogoSection", () => {
 	it("offers the upload shortcut and holds the sliders inert without a logo", () => {

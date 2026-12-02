@@ -7,6 +7,7 @@ import {
 import { sanitizeCustomThemeColors } from "@/lib/themes/custom-theme";
 import { headingFromName, isHeadingEmpty } from "@/lib/catalogue/heading";
 import { getVerifiedIdentity } from "@/lib/auth/identity";
+import { mayWrite } from "@/lib/catalogue/editor-lease";
 import {
 	type DraftPayload,
 	type DraftVersion,
@@ -342,6 +343,8 @@ export type SaveDraftResponse = ActionResult<Catalogue> & {
 	unpublished?: boolean;
 	/** Another tab or device saved in between; the builder offers a reload. */
 	conflict?: boolean;
+	/** Another builder took this catalogue over; this one may no longer write it. */
+	takenOver?: boolean;
 };
 
 /**
@@ -350,15 +353,28 @@ export type SaveDraftResponse = ActionResult<Catalogue> & {
  *
  * `baseUpdatedAt` is the draft timestamp the caller last saw. A different stored
  * timestamp means somebody else saved since, so the write is refused instead of
- * silently throwing their work away.
+ * silently throwing their work away. `editorSessionId` is the builder sending it: one
+ * that another builder took over is refused (`docs/architecture/builder.md`).
  */
 export async function updateCatalogue(
 	catalogueData: Catalogue,
 	baseUpdatedAt: string | null = null,
+	editorSessionId: string | null = null,
 ): Promise<SaveDraftResponse> {
 	try {
 		const me = await getVerifiedIdentity();
 		if (!me) return { success: false, error: "Unauthorized" };
+
+		if (
+			editorSessionId &&
+			!(await mayWrite(me.userId, catalogueData.name, editorSessionId))
+		) {
+			return {
+				success: false,
+				takenOver: true,
+				error: "This catalogue is being edited somewhere else.",
+			};
+		}
 
 		const result = await withUser(me, async (tx) => {
 			const row = await loadOwnedCatalogue(tx, me, catalogueData.name);
@@ -595,9 +611,10 @@ export async function checkCatalogueName(
 	return { available };
 }
 
+/** `draftUpdatedAt` is the draft's new timestamp: Publish rewrites the draft too. */
 export async function publishCatalogue(
 	data: Catalogue,
-): Promise<ActionResult<void>> {
+): Promise<ActionResult<void> & { draftUpdatedAt?: string | null }> {
 	try {
 		const me = await getVerifiedIdentity();
 		if (!me) return { success: false, error: "Unauthorized" };
@@ -632,12 +649,12 @@ export async function publishCatalogue(
 
 			// The draft becomes a copy of what is now live, stamped published, so the
 			// builder and the dashboard stop saying "Unpublished changes".
-			await writeOwnedDraft(tx, me, {
+			const meta = await writeOwnedDraft(tx, me, {
 				catalogueId: current.id,
 				draft: row as DraftPayload,
 				publish: true,
 			});
-			return { row };
+			return { row, draftUpdatedAt: meta.draftUpdatedAt };
 		});
 
 		if ("error" in published) return { success: false, error: published.error };
@@ -645,7 +662,7 @@ export async function publishCatalogue(
 		const row = published.row as Catalogue;
 		revalidateCatalogue(row.name);
 		revalidateDashboard();
-		return { success: true };
+		return { success: true, draftUpdatedAt: published.draftUpdatedAt };
 	} catch (err) {
 		Sentry.captureException(err, { tags: { op: "publishCatalogue" } });
 		console.error("Unexpected error while publishing catalogue:", err);

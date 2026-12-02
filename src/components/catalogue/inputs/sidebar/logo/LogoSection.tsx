@@ -35,15 +35,18 @@ const LogoSection = ({
 
 	return (
 		<PanelSection
-			info={`How big the logo draws in your ${scope}, and how round its corners are.`}
-			title="Logo"
+			info={`How big the logo draws in your ${scope}, and how round its corners are. The image itself is uploaded once, in the General tab.`}
+			title={scope === "header" ? "Header logo" : "Footer logo"}
 		>
 			{!hasLogo && (
 				<div className="space-y-2">
 					<p className="text-[12.5px] leading-snug text-product-muted">
 						No logo yet. Upload one and these settings become available.
 					</p>
-					<PanelShortcut label="Upload a logo" onClick={onOpenLogo} />
+					<PanelShortcut
+						label="Upload a logo in General"
+						onClick={onOpenLogo}
+					/>
 				</div>
 			)}
 			<div
