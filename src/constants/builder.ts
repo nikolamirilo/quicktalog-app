@@ -47,3 +47,9 @@ export const headingSizeMap: Record<HeadingSize, string> = {
 	medium: "text-2xl md:text-3xl lg:text-4xl",
 	small: "text-xl md:text-2xl lg:text-3xl",
 };
+
+/** How often an open builder tells the server it is still the editor. */
+export const EDITOR_CHECK_IN_MS = 10_000;
+
+/** How long a takeover waits for the current editor to save and step out. */
+export const TAKEOVER_WAIT_MS = 20_000;

@@ -70,7 +70,7 @@ const GeneralTab = ({ plan }: { plan: PricingPlan }) => {
 			/>
 
 			<PanelSection
-				description="Shown in your catalogue's header and footer."
+				description="One logo, used in your header and footer. Set its size in the Header and Footer tabs."
 				id={LOGO_PANEL_ID}
 				title="Logo"
 			>
