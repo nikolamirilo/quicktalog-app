@@ -52,8 +52,9 @@ export function ConsentForm({
 
 		const result = await acceptLegalTerms(version);
 		if (result.accepted) {
+			// No refresh after it: `next` is dynamic, so the navigation already
+			// renders it fresh, and a refresh queued behind it can hang the router.
 			router.replace(next);
-			router.refresh();
 			return;
 		}
 

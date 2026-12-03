@@ -304,7 +304,7 @@ export function ChromeScreen() {
 
 						{/* In the product, Logo, Interaction and Icons sit in one wrapper
 						    and dim together when the master switch above is off. */}
-						<PanelCard info title="Logo">
+						<PanelCard info title="Header logo">
 							<div className="relative">
 								<SpotMarker className="-bottom-2 -left-2 top-auto" n={4} />
 								<div className="space-y-4">

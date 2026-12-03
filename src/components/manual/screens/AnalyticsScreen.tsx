@@ -230,7 +230,7 @@ export function AnalyticsScreen() {
 				"Four summary cards: total views, unique visitors, busiest day and daily average",
 				"Every card compares itself with the period of the same length before it, green for up and red for down",
 				"Daily page views over the period, with the dark pill on the most recent day",
-				"The last ten days, newest first, with the bars scaled to the busiest day of the whole period",
+				"Every day of the range, newest first, with each day shown as a share of the busiest day",
 			]}
 			title="https://www.quicktalog.app/admin/brightside-cafe-menu/analytics?range=30"
 			width={1280}
@@ -338,7 +338,7 @@ export function AnalyticsScreen() {
 								By day
 							</p>
 							<p className="mt-0.5 text-[13px] text-product-muted">
-								Most recent 10 days
+								All 30 days, newest first
 							</p>
 						</div>
 						<div className="-mx-1">

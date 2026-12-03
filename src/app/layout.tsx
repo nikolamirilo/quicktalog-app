@@ -47,8 +47,8 @@ export default function RootLayout({
 				<ClarityScript />
 				<GoogleTagManager gtmId={process.env.GTM_ID} />
 			</head>
-			<NextSSRPlugin routerConfig={extractRouterConfig(ourFileRouter)} />
 			<body className="product" suppressHydrationWarning>
+				<NextSSRPlugin routerConfig={extractRouterConfig(ourFileRouter)} />
 				<PageWrapperClient children={children} />
 			</body>
 		</html>

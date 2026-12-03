@@ -113,10 +113,14 @@ the only thing that changes what a visitor sees.
   content, heading, appearance, header, footer. The published catalogue stays in
   `public.catalogues`. Drafts were a Redis cache until November 2026, which is why
   `catalogues.content` on older rows can be `[]` while the builder shows a full menu.
-- **Autosave.** `useAutosave` writes about 1.5s after the last edit, retries with
-  backoff while offline, and flushes through `POST /api/catalogue/draft` on
-  `visibilitychange` (hidden) and `pagehide` - a server action started from `pagehide`
-  is usually cancelled with the page, so that path uses `keepalive` / `sendBeacon`.
+- **Autosave.** `useAutosave` writes about 1.5s after the last edit and retries with
+  backoff while offline. Every save goes through one queue, so two are never sent with
+  the same base timestamp. A hidden tab (switching tab or app, or Preview opening a new
+  one) saves at once through `POST /api/catalogue/draft` with `keepalive`, and still
+  adopts the reply's timestamp. Only leaving the page (`pagehide`) or the builder
+  (unmount) uses `sendBeacon`, whose reply nobody reads. Before December 2026 the
+  hidden tab also used `sendBeacon`, so its save moved the stored timestamp without the
+  builder knowing, and the next autosave was refused as "Changed somewhere else".
 - **A Quick AI proposal is never autosaved.** While `aiReview` is open the draft on
   screen is a proposal: Keep saves it (`useKeepAiChanges` → `useSaveDraft` →
   `status.flush()`), Reject puts back `before`. Autosave reads the review through
@@ -126,8 +130,26 @@ the only thing that changes what a visitor sees.
   `useUpgrade` - goes through the autosave's `flush()`. Two savers would each hold their
   own base timestamp and read as two devices editing.
 - **Conflicts.** Each save carries the `updated_at` the browser last saw. A newer stored
-  draft means another tab or device saved in between, so the write is refused and the
-  builder offers a reload rather than overwriting work the owner cannot see.
+  draft means a save this builder did not make landed in between, so the write is
+  refused and the builder offers a reload rather than overwriting work the owner cannot
+  see. Every server write of the draft moves `updated_at`, so it has to hand the new
+  value back: Publish returns `draftUpdatedAt` (`status.markPublished(ts)`), a restored
+  version is adopted with `status.adoptSaved`. With one editor at a time (below) this is
+  a safety net: it fires for a Publish from the dashboard while the builder is open, or
+  when Redis is down.
+- **One editor at a time.** `useEditorSession` gives each open builder an id and checks
+  in every 10s (`checkInEditor`); the record lives in Redis for 2 minutes
+  (`lib/catalogue/editor-lease.ts`), keyed by user and catalogue. A second builder sees
+  "Open somewhere else" with the other one's browser and device ("Chrome on Mac") and
+  **Take over**. Take over asks the editor to step out: at its next check-in it saves
+  (`flush`), releases and shows "Opened somewhere else" with **Take back**. The new
+  builder waits up to 20s (`TAKEOVER_WAIT_MS`), at once if the editor has been silent
+  for 30s, then loads the stored draft (`getBuilderCatalogue` + `adoptSaved`). From then
+  on `updateCatalogue` refuses saves from the old builder (`takenOver`), checked before
+  the transaction. Closing the builder frees the record through
+  `POST /api/catalogue/editor/release`. If Redis cannot be reached nobody is kept out,
+  and the conflict check above still guards. Known gap: a device that is offline cannot
+  answer, so edits made there in its last 1.5s online are not fetched.
 - **Status.** `SaveStatus` sits in the rail and the phone bar: Saving… / All changes
   saved / Saved, not published / Offline – retrying. It also opens
   `VersionHistoryDialog`.

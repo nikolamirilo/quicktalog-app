@@ -109,12 +109,15 @@ function Body() {
 							scroll, rather than letting it scroll away.
 						</p>
 					</Option>
-					<Option limit="20 to 300px" name="Logo width">
+					<Option limit="10 to 100%" name="Header logo">
 						<p>
-							How wide your logo is in the navbar. It stops growing once it
-							reaches the height of the bar, so very wide logos simply fill the
-							space. Upload the logo itself under <PlaceName>Logo</PlaceName> in
-							the <TabName>General</TabName> tab.
+							<FieldName>Logo size</FieldName> and{" "}
+							<FieldName>Corner rounding</FieldName> for the logo in your
+							navbar. The footer has its own under{" "}
+							<PlaceName>Footer logo</PlaceName> in the{" "}
+							<TabName>Footer</TabName> tab. There is one logo image for both:
+							upload it under <PlaceName>Logo</PlaceName> in the{" "}
+							<TabName>General</TabName> tab.
 						</p>
 					</Option>
 					<Option name="Header action link">

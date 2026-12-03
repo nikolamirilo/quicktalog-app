@@ -2,8 +2,8 @@
 
 import { IconTile } from "@/components/general/IconTile";
 import { Button } from "@/components/ui/button";
-import { COOKIE_KEY } from "@/constants";
 import {
+	hasStoredPreferences,
 	initializeGTMConsent,
 	loadPreferences,
 	savePreferences,
@@ -51,8 +51,7 @@ export const CookieBanner = () => {
 				setIsVisible(true);
 			}
 		} else {
-			const hasLocalPreferences = !!localStorage.getItem(COOKIE_KEY);
-			if (hasLocalPreferences) {
+			if (hasStoredPreferences()) {
 				const localPrefs = loadPreferences();
 				updateGTMConsent(localPrefs.analytics, localPrefs.marketing);
 				setIsVisible(false);

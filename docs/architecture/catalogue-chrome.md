@@ -21,7 +21,7 @@ Stored in the catalogue's JSONB columns, typed in `@quicktalog/common` (1.71.0+)
 
 ## Search
 
-When `appearance.search.isEnabled`, `CatalogueContent` renders `CatalogueSearchBar` above the sections, in view and edit mode. It filters items by name and description (`getDisplayItems` in [`lib/catalogue/items.ts`](../../src/lib/catalogue/items.ts)), hides sections with no match, opens every matching section, and reports the match count in a status line. `/` focuses it and Esc clears it. Only the published page mirrors the query into `?q=`; in the builder it is local state, and item edit controls are hidden while a query is active. There is no item-count threshold any more: the owner decides.
+When `appearance.search.isEnabled`, `CatalogueContent` renders `CatalogueSearchBar` above the sections, in view and edit mode. It filters items by name and description (`getDisplayItems` in [`lib/catalogue/items.ts`](../../src/lib/catalogue/items.ts)), hides sections with no match, opens every matching section, and reports the match count in a status line. `/` focuses it and Esc clears it. Only the published page mirrors the query into `?q=`, read from and written to `window.location` / `history.replaceState` after mount rather than with `useSearchParams()` (which would make the ISR page server-render only the loader); in the builder it is local state, and item edit controls are hidden while a query is active. There is no item-count threshold any more: the owner decides.
 
 ## Footer
 

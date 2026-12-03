@@ -10,13 +10,13 @@ export const maxDuration = 60;
 type DraftRequestBody = {
 	catalogue?: unknown;
 	baseUpdatedAt?: unknown;
+	editorSessionId?: unknown;
 };
 
 /**
- * The builder's exit flush. Autosave is the main save path; this exists for the moment
- * the tab is hidden or closed, where a server action is not reliable and `sendBeacon` /
- * `keepalive` is. It runs the same save as the action, so the plan limits, the owner
- * check and the conflict check are all the same ones.
+ * The builder's save for a hidden or closing tab, where a server action is not reliable
+ * and `keepalive` / `sendBeacon` is. It runs the same save as the action, so the plan
+ * limits, the owner check, the conflict check and the editor check are the same ones.
  */
 export async function POST(request: Request) {
 	if (!sameOrigin(request)) {
@@ -42,17 +42,31 @@ export async function POST(request: Request) {
 	const baseUpdatedAt =
 		typeof body.baseUpdatedAt === "string" ? body.baseUpdatedAt : null;
 
+	const editorSessionId =
+		typeof body.editorSessionId === "string" ? body.editorSessionId : null;
+
 	try {
-		const result = await updateCatalogue(catalogue, baseUpdatedAt);
+		const result = await updateCatalogue(
+			catalogue,
+			baseUpdatedAt,
+			editorSessionId,
+		);
 		return NextResponse.json(
 			{
 				success: result.success,
 				error: result.error,
 				conflict: result.conflict ?? false,
+				takenOver: result.takenOver ?? false,
 				draftUpdatedAt: result.draftUpdatedAt ?? null,
 				unpublished: result.unpublished ?? false,
 			},
-			{ status: result.success ? 200 : result.conflict ? 409 : 400 },
+			{
+				status: result.success
+					? 200
+					: result.conflict || result.takenOver
+						? 409
+						: 400,
+			},
 		);
 	} catch (error) {
 		Sentry.captureException(error, { tags: { route: "catalogue/draft" } });
