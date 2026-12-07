@@ -25,6 +25,22 @@ export type ReleaseNote = {
  */
 export const releaseNotes: ReleaseNote[] = [
 	{
+		slug: "interactive-tour-on-the-demo-page",
+		version: "v2.2.0",
+		date: "2026-12-07",
+		title: "Interactive tour on the demo page",
+		items: [
+			{
+				tag: "Improved",
+				text: "The demo page now opens with the interactive product tour, so you can click through the builder right away.",
+			},
+			{
+				tag: "Improved",
+				text: "The static sample menu on the demo page is gone. The live tour shows the real product instead.",
+			},
+		],
+	},
+	{
 		slug: "glass-effect-and-custom-backgrounds",
 		version: "v2.1.0",
 		date: "2026-10-27",
