@@ -1,4 +1,3 @@
-import { DemoPreview } from "@/components/demo/DemoPreview";
 import { DemoTour } from "@/components/demo/DemoTour";
 import { Container } from "@/components/general/Container";
 import { GetStartedCTA } from "@/components/general/GetStartedCTA";
@@ -19,7 +18,7 @@ const Page = () => {
 			 * "Loading tour…" and nothing about the product.
 			 */}
 			<Container as="section" className="pb-4 pt-2">
-				<DemoPreview />
+				<DemoTour />
 			</Container>
 			<Container as="section" className="pb-10 pt-6">
 				{PRODUCT_TOUR_URL && (
