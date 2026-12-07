@@ -1,28 +1,29 @@
 import { ClarityScript } from "@/components/general/ClarityScript";
+import { MetaPixel } from "@/components/general/MetaPixel";
 import { PageWrapperClient } from "@/components/general/PageWrapperClient";
 import { generatePageMetadata } from "@/constants/metadata";
 import {
-	crimsonText,
-	dmSans,
-	inter,
-	interTight,
-	josefinSans,
-	lato,
-	loraRegular,
-	loraSemiBold,
-	merriweather,
-	montserrat,
-	nunito,
-	openSans,
-	oswald,
-	playfairDisplay,
-	plusJakartaSans,
-	poppins,
-	raleway,
-	roboto,
-	robotoSlab,
-	sourceSans3,
-	workSans,
+    crimsonText,
+    dmSans,
+    inter,
+    interTight,
+    josefinSans,
+    lato,
+    loraRegular,
+    loraSemiBold,
+    merriweather,
+    montserrat,
+    nunito,
+    openSans,
+    oswald,
+    playfairDisplay,
+    plusJakartaSans,
+    poppins,
+    raleway,
+    roboto,
+    robotoSlab,
+    sourceSans3,
+    workSans,
 } from "@/lib/fonts";
 import { GoogleTagManager } from "@next/third-parties/google";
 import { NextSSRPlugin } from "@uploadthing/react/next-ssr-plugin";
@@ -44,6 +45,7 @@ export default function RootLayout({
 			lang="en"
 		>
 			<head>
+				<MetaPixel />
 				<ClarityScript />
 				<GoogleTagManager gtmId={process.env.GTM_ID} />
 			</head>
