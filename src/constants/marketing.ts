@@ -18,30 +18,8 @@ export const YOUTUBE_DEMO_URL = process.env.NEXT_PUBLIC_YOUTUBE_DEMO_URL ?? "";
 export const YOUTUBE_DEMO_ID =
 	YOUTUBE_DEMO_URL.match(/[?&]v=([\w-]+)/)?.[1] ?? "";
 
-/** Published catalogues shown on /showcases, in display order. */
-export const showcaseUrls = [
-	"https://www.quicktalog.app/catalogues/entre-fuego-y-tierra",
-	"https://www.quicktalog.app/catalogues/topclass-collections",
-	"https://www.quicktalog.app/catalogues/m-motors-taller-y-venta-de-sensores",
-	"https://www.quicktalog.app/catalogues/montre-shop",
-	"https://www.quicktalog.app/catalogues/electronic-sale",
-	"https://www.quicktalog.app/catalogues/watches-established-stock-catalogue",
-	"https://www.quicktalog.app/catalogues/gonvitech",
-];
-
+/** A catalogue framed on /showcases: its public URL and a title made from its slug. */
 export type ShowcaseItem = { src: string; title: string };
-
-/** "…/catalogues/montre-shop" → "Montre Shop". */
-const titleFromUrl = (src: string) =>
-	(src.split("/").pop() ?? "")
-		.split("-")
-		.map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-		.join(" ");
-
-export const showcases: ShowcaseItem[] = showcaseUrls.map((src) => ({
-	src,
-	title: titleFromUrl(src),
-}));
 
 /** Example prompts typed out in the home "Let AI do the work" card. */
 export const aiPrompts = {

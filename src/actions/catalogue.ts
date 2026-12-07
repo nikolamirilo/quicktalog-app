@@ -233,8 +233,8 @@ export async function duplicateItem(id: string, name?: string) {
 						.insert(catalogues)
 						.values({
 							...values,
-							// `tags` is NOT NULL without a default, so it is always sent.
-							tags: values.tags ?? [],
+							// Staff-set (e.g. `showcase`), so a copy never inherits them.
+							tags: [],
 							name: candidate,
 							status: "draft",
 							userId: me.userId,
@@ -298,8 +298,8 @@ export async function createCatalogue(
 					...(pickEditable(
 						shaped as Record<string, unknown>,
 					) as Partial<Catalogue>),
-					// `tags` is NOT NULL without a default, so it is always sent.
-					tags: shaped.tags ?? [],
+					// Staff-set (e.g. `showcase`), never taken from the client.
+					tags: [],
 					name: slug,
 					status: "draft",
 					userId: me.userId,

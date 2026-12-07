@@ -1,9 +1,11 @@
 import "server-only";
 import { schema } from "@quicktalog/common";
-import { eq } from "drizzle-orm";
+import { arrayContains, eq } from "drizzle-orm";
 import { PUBLIC_CATALOGUE_COLUMNS, withPublic } from "@/utils/db";
 
 const c = schema.catalogues;
+
+const SHOWCASE_TAG = "showcase";
 
 /**
  * Visitor-facing reads. They run as `app_public`, which RLS limits to active
@@ -17,6 +19,17 @@ const c = schema.catalogues;
 export function listPublicCatalogueNames(): Promise<{ name: string }[]> {
 	return withPublic((tx) =>
 		tx.select({ name: c.name }).from(c).orderBy(c.name),
+	);
+}
+
+/** Published catalogues tagged for /showcases. Only staff set tags: owners cannot. */
+export function listShowcaseCatalogueNames(): Promise<{ name: string }[]> {
+	return withPublic((tx) =>
+		tx
+			.select({ name: c.name })
+			.from(c)
+			.where(arrayContains(c.tags, [SHOWCASE_TAG]))
+			.orderBy(c.name),
 	);
 }
 

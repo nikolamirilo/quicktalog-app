@@ -1,13 +1,36 @@
+import * as Sentry from "@sentry/nextjs";
 import type { Metadata } from "next";
 
 import { PageHero } from "@/components/general/PageHero";
 import { Showcases } from "@/components/showcases/Showcases";
-import { showcases } from "@/constants/marketing";
+import type { ShowcaseItem } from "@/constants/marketing";
 import { generatePageMetadata } from "@/constants/metadata";
+import { listShowcaseCatalogueNames } from "@/lib/catalogue/public";
+import { kebabToTitle } from "@/lib/format/text";
+import { catalogueUrl } from "@/lib/qr/design";
 
 export const metadata: Metadata = generatePageMetadata("showcases");
 
-const page = () => {
+// Next cannot see a Drizzle query, so it would otherwise prerender this once at build.
+export const dynamic = "force-dynamic";
+
+async function loadShowcases(): Promise<ShowcaseItem[]> {
+	try {
+		const rows = await listShowcaseCatalogueNames();
+		return rows.map(({ name }) => ({
+			src: catalogueUrl(name),
+			title: kebabToTitle(name),
+		}));
+	} catch (err) {
+		Sentry.captureException(err, { tags: { op: "showcases" } });
+		console.error("Failed to load showcase catalogues:", err);
+		return [];
+	}
+}
+
+const page = async () => {
+	const showcases = await loadShowcases();
+
 	return (
 		<>
 			<PageHero
@@ -15,7 +38,7 @@ const page = () => {
 				short
 				title="Explore Real Catalogue Examples"
 			/>
-			<Showcases data={showcases} />
+			{showcases.length > 0 && <Showcases data={showcases} />}
 		</>
 	);
 };
