@@ -30,9 +30,10 @@ export const PUBLIC_CATALOGUE_COLUMNS = {
 };
 
 /**
- * Catalogue fields a client may change. `id`, `name`, `userId`, `status` and
- * the timestamps are server-owned: the client sends them back in the full
- * `Catalogue` object, and they must never reach an UPDATE.
+ * Catalogue fields a client may change. `id`, `name`, `userId`, `status`,
+ * `tags` and the timestamps are server-owned: the client sends them back in the
+ * full `Catalogue` object, and they must never reach an UPDATE. `tags` are set
+ * by staff only; the `showcase` tag puts a catalogue on /showcases.
  */
 export const CATALOGUE_EDITABLE_FIELDS = [
 	"logo",
@@ -48,7 +49,6 @@ export const CATALOGUE_EDITABLE_FIELDS = [
 	"footer",
 	"partners",
 	"metadata",
-	"tags",
 ] as const;
 
 type EditableField = (typeof CATALOGUE_EDITABLE_FIELDS)[number];

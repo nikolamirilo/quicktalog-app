@@ -12,14 +12,6 @@ const Page = () => {
 				short
 				title="Discover It in Action"
 			/>
-			{/*
-			 * The static preview comes first and needs no JavaScript: the tour below
-			 * is a third-party iframe, so a fetch of this page used to return
-			 * "Loading tour…" and nothing about the product.
-			 */}
-			<Container as="section" className="pb-4 pt-2">
-				<DemoTour />
-			</Container>
 			<Container as="section" className="pb-10 pt-6">
 				{PRODUCT_TOUR_URL && (
 					<>

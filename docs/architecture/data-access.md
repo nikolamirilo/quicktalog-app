@@ -58,7 +58,7 @@ silent full-table read, and it is what
 1. **Never hold a block open across slow work** - no `fetch`, Redis, `revalidate*`, model call or streaming inside it. Each block pins a pooled connection.
 2. **Identity is derived, never passed.** A server action calls `getVerifiedIdentity()` itself. Helpers that take a user id live in `server-only` modules under `src/lib/`, so they cannot be called from a browser.
 3. **Keep the owner predicate** even though RLS enforces it, and check what `returning(...)` gave back: zero rows means "not yours or gone", not an error.
-4. **The client decides nothing that matters.** Status, plan flags, ids and owners come from the database. `pickEditable()` filters catalogue payloads down to the fields a client may set; `src/lib/entitlements/` decides what a plan allows.
+4. **The client decides nothing that matters.** Status, plan flags, ids and owners come from the database. `pickEditable()` filters catalogue payloads down to the fields a client may set; `src/lib/entitlements/` decides what a plan allows. Catalogue `tags` are not client-settable either: they are set by staff in the database, and the `showcase` tag puts a published catalogue on `/showcases` (read per request by `listShowcaseCatalogueNames()`).
 5. **`asAdmin` is not ordinary code.** It is importable only from `@/utils/db/admin`, and `tests/unit/architecture/db-boundaries.test.ts` fails the build if a server action can reach it, even transitively.
 
 ## Where things live

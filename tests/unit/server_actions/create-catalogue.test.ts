@@ -85,7 +85,7 @@ describe("createCatalogue", () => {
 
 	it("creates a draft under the slug, owned by the signed-in user", async () => {
 		const result = await createCatalogue(
-			form({ userId: "someone-else", status: "active" }),
+			form({ userId: "someone-else", status: "active", tags: ["showcase"] }),
 		);
 
 		expect(result).toMatchObject({
